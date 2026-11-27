@@ -1,0 +1,67 @@
+#
+# project.yml
+# 清风工具箱 iOS —— XcodeGen 工程描述文件
+#
+# 用途：GitHub Actions 的 macOS 机器上执行 `xcodegen generate`，
+#       由本文件生成 QingFengToolbox.xcodeproj，再用 xcodebuild 无签名编译出 .app。
+#       本地无需安装 Xcode，也不需要把 .xcodeproj 提交进仓库。
+#
+# 约定：
+#   • 源目录：Sources/QingFengToolbox 下的全部 Swift 文件自动纳入编译
+#   • Info.plist：使用仓库根目录已有的 Info.plist（值写死），这里只设置 INFOPLIST_FILE，
+#     不给 target 配置 info: 段，避免 xcodegen 覆盖该文件
+#   • 资源：Sources/QingFengToolbox/Resources 内的 index.html、字体、图标、
+#     manifest.json、Assets.xcassets 由 xcodegen 自动识别并加入 Copy Bundle Resources
+#
+
+name: QingFengToolbox
+
+options:
+  bundleIdPrefix: com.clearwind
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  QingFengToolbox:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+
+    sources:
+      # 全部 Swift 源码 + Resources（资源由 xcodegen 按扩展名自动分流）
+      - path: Sources/QingFengToolbox
+        excludes:
+          - "Resources/index.html.bak*"
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.clearwind.qingfengtoolbox
+        PRODUCT_NAME: QingFengToolbox
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        # 资源目录里的 Assets.xcassets 提供 AppIcon 与 AccentColor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_IDENTITY: ""
+
+    scheme:
+      # 生成名为 QingFengToolbox 的 scheme，供 xcodebuild -scheme 使用
+      testTargets: []
+      gatherCoverageData: false

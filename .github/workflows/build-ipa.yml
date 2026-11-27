@@ -1,0 +1,118 @@
+#
+# build-ipa.yml
+# 清风工具箱 iOS —— GitHub Actions 云编译（未签名 ipa）
+#
+# 流程：checkout → brew install xcodegen → xcodegen generate →
+#       xcodebuild 无签名 Release 编译 → 打包 Payload → zip 改名 .ipa →
+#       upload-artifact 存档 + 有 tag / 手动触发时发到 Release
+#
+# 说明：
+#   • 全程关闭代码签名（CODE_SIGNING_ALLOWED=NO），产出的 ipa 未签名，
+#     需在本地用 Sideloadly / AltStore 以 Apple ID 自签后安装到 iPad
+#   • 不使用任何第三方依赖，无需 Secrets
+#
+
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - "README.md"
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "自定义发布 tag（留空则使用 build-<运行号>）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  SCHEME: QingFengToolbox
+  PROJECT: QingFengToolbox.xcodeproj
+  APP_NAME: QingFengToolbox
+  IPA_NAME: QingFengToolbox-unsigned.ipa
+
+jobs:
+  build:
+    name: Build on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: 安装 XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: |
+          xcodegen generate
+          ls -la "$PROJECT"
+
+      - name: 编译（Release，无签名）
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: 打包为未签名 ipa
+        run: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/${APP_NAME}.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "未找到 .app，构建产物目录如下："
+            ls -R build/Build/Products || true
+            exit 1
+          fi
+          rm -rf Payload "${IPA_NAME}"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "${IPA_NAME}" Payload
+          rm -rf Payload
+          echo "--- 产物 ---"
+          ls -lh "${IPA_NAME}"
+          unzip -l "${IPA_NAME}" | head -20
+
+      - name: 上传构建产物（Artifact）
+        uses: actions/upload-artifact@v4
+        with:
+          name: QingFengToolbox-unsigned-ipa
+          path: QingFengToolbox-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 发布到 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: QingFengToolbox-unsigned.ipa
+          tag_name: ${{ github.event.inputs.release_tag != '' && github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('build-{0}', github.run_number) }}
+          name: 清风工具箱 未签名 ipa ${{ github.run_number }}
+          body: |
+            自动构建的未签名 ipa，用 Sideloadly / AltStore 以 Apple ID 自签后安装到 iPad。
+            构建提交：${{ github.sha }}
+          draft: false
+          prerelease: true
+          fail_on_unmatched_files: true

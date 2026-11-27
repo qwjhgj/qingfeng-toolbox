@@ -1,0 +1,24 @@
+{
+  "name": "Clearwind Agent",
+  "short_name": "Clearwind",
+  "description": "Clearwind Agent · 本地 AI 智能助手，含 AI 对话、技能与文件管理",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Info.plist — 清风工具箱 iOS 配置
+  说明：
+    1. 值全部写死（不使用 $(EXECUTABLE_NAME) 等 Xcode 变量），避免 xtool / 手工打包时变量未被替换导致 App 起不来。
+    2. 需要改包名（Bundle ID）时，仅修改 CFBundleIdentifier；自签安装时 Sideloadly 会按自己的证书重新签名。
+    3. 打包时把本文件放到 .app 根目录（与可执行文件同级）即可；xtool 若支持 --info-plist 参数也可直接指向本文件。
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>清风工具箱</string>
+	<key>CFBundleName</key>
+	<string>QingFengToolbox</string>
+	<key>CFBundleExecutable</key>
+	<string>QingFengToolbox</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.clearwind.qingfengtoolbox</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>16.0</string>
+
+	<!-- ============ 屏幕方向 ============ -->
+	<!-- iPhone：竖屏优先（网页设计为 portrait，manifest.json 亦声明 portrait） -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<!-- iPad：四个方向全开，方便横屏看文件列表与命令输出 -->
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- ============ 启动屏 ============ -->
+	<!-- 空字典 = 使用系统默认纯色启动屏（配色随系统深色模式，与网页纯黑背景衔接）。
+	     若要固定为纯黑，可改为 UIColorName + 在 Assets 中定义同名颜色，或换 UIImageName + 一张黑色 LaunchImage。 -->
+	<key>UILaunchScreen</key>
+	<dict/>
+
+	<!-- ============ 状态栏 ============ -->
+	<!-- 网页为纯黑背景（#000000），状态栏统一白字由 App 内部统一控制 -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+
+	<!-- ============ 网络：ATS 放开 ============ -->
+	<!-- 后端是电脑上的普通 http 服务（默认 8412 端口，局域网 IP 直连），iOS 默认禁止明文 http，
+	     必须在这里显式放开，否则 WKWebView 内的 /api 请求会直接被系统拦掉。 -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- 允许任意明文 http（含局域网与公网自建接口，清风工具箱允许用户自行填写接口地址） -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<!-- 允许本地网络（192.168.x.x / 10.x.x.x 等内网地址）明文访问 -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<!-- 允许 WebView 网页内容加载明文资源 -->
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+
+	<!-- ============ 本地网络权限说明 ============ -->
+	<!-- iOS 14+ 首次访问局域网地址会弹「本地网络」授权，缺这条说明会被系统直接拒绝 -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>清风工具箱需要访问本地网络，用于连接电脑上运行的后端服务（默认 8412 端口），以使用 AI 对话、命令执行与文件管理功能。</string>
+
+	<!-- ============ 网页调用系统能力的权限说明 ============ -->
+	<key>NSCameraUsageDescription</key>
+	<string>清风工具箱需要访问相机，用于网页内扫码、拍照上传与图像识别功能。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>清风工具箱需要访问麦克风，用于网页内语音输入与录音功能。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>清风工具箱需要访问照片库，用于网页内选择图片或文件上传。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>清风工具箱需要写入照片库，用于保存网页内生成的图片。</string>
+
+	<!-- ============ 文件访问 ============ -->
+	<!-- 允许通过「文件」App 与电脑 iTunes/Finder 查看 App 沙盒文档目录，便于手工导入/导出资料 -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+
+	<!-- 自签分发，声明未使用受出口管制的加密算法（可选，保留可减少分发提示） -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>
