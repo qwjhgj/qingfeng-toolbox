@@ -124,7 +124,7 @@ struct SettingsPage: View {
             QFInfoRow(
                 systemImage: "network",
                 title: "后端地址",
-                detail: config.normalizedBackendURL ?? "未配置"
+                detail: config.normalizedBackendURL?.absoluteString ?? "未配置"
             )
             .listRowBackground(theme.card)
 

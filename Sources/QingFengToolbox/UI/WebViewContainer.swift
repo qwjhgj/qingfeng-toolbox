@@ -275,6 +275,9 @@ struct WebViewContainer: UIViewRepresentable {
 
         // MARK: WKUIDelegate —— 文件选择
 
+        // WKOpenPanelParameters 在 iOS 18.4 才纳入公开 SDK，低版本系统不会回调该 delegate，
+        // 因此这里用 @available 隔离，保证部署目标 iOS 15+ 能编译、18.4+ 系统可正常弹文件选择器
+        @available(iOS 18.4, *)
         func webView(_ webView: WKWebView,
                      runOpenPanelWith parameters: WKOpenPanelParameters,
                      initiatedByFrame frame: WKFrameInfo,
