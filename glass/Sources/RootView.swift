@@ -17,12 +17,10 @@ struct RootView: View {
 
     private var tiles: [Tile] {
         [
-            Tile(title: "网速测试", subtitle: "上下行 · 延迟 · 抖动", symbol: "wifi", tint: accent),
-            Tile(title: "文件管理", subtitle: "本机 / 局域网", symbol: "folder", tint: Color(red: 0.45, green: 0.78, blue: 1.0)),
-            Tile(title: "快速下载", subtitle: "多线程 · 断点续传", symbol: "arrow.down.circle", tint: Color(red: 0.56, green: 0.66, blue: 1.0)),
             Tile(title: "AI 助手", subtitle: "识图 · 对话 · 执行", symbol: "sparkles", tint: Color(red: 0.74, green: 0.56, blue: 1.0)),
-            Tile(title: "连接与提权", subtitle: "配对 · 调试 · 权限", symbol: "bolt.horizontal", tint: Color(red: 1.0, green: 0.72, blue: 0.42)),
-            Tile(title: "设备画面", subtitle: "投屏 · 点击 · 录制", symbol: "rectangle.on.rectangle", tint: Color(red: 0.42, green: 0.95, blue: 0.85))
+            Tile(title: "智能体", subtitle: "多任务 · 自动编排", symbol: "cpu", tint: accent),
+            Tile(title: "技能中心", subtitle: "技能 · 插件 · 扩展", symbol: "square.grid.2x2", tint: Color(red: 0.45, green: 0.78, blue: 1.0)),
+            Tile(title: "文件管理", subtitle: "本机 / 局域网", symbol: "folder", tint: Color(red: 0.42, green: 0.95, blue: 0.85))
         ]
     }
 
@@ -157,7 +155,7 @@ struct HeaderBar: View {
                 Text("清风工具箱")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                Text("原生 · 液态玻璃")
+                Text("AI · 智能体 · 技能 · 文件")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(accent.opacity(0.85))
             }
@@ -272,10 +270,10 @@ struct GlassDock: View {
     let accent: Color
 
     private let items: [(String, String)] = [
-        ("house.fill", "首页"),
-        ("folder.fill", "文件"),
-        ("bolt.fill", "连接"),
-        ("gearshape.fill", "设置")
+        ("sparkles", "AI助手"),
+        ("cpu", "智能体"),
+        ("square.grid.2x2", "技能"),
+        ("folder.fill", "文件")
     ]
 
     @ViewBuilder
